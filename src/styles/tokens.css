@@ -1,0 +1,36 @@
+/* START HERE. Your design decisions live in this file and the rest of the
+   site refers to them, e.g. color: var(--color-accent). */
+:root {
+  /* Colours: pages */
+  --color-bg: #f2eddd;
+  --color-card: #fbf9ef; /* photo window and labels */
+  --color-text: #1f4a52; /* also the balloon strings */
+  --color-muted: #4d6d70;
+  --color-accent: #a8432a; /* links in posts */
+
+  /* Colours: globe */
+  --globe-sea: #bcd9e2;
+  --globe-land-1: #e79aae;
+  --globe-land-2: #3d8a6b;
+  --globe-land-3: #f1cf83;
+  --globe-land-4: #a8c99a;
+  --globe-land-5: #2f6d9b;
+  --globe-land-6: #dd7253;
+  --globe-shade: #8db3cf; /* dots on the shadow side */
+  --globe-dots: #f0bcc4; /* dots across the background */
+
+  /* Fonts */
+  --font-heading: 'Familjen Grotesk Variable', system-ui, sans-serif;
+  --font-body: 'Familjen Grotesk Variable', system-ui, sans-serif;
+
+  /* Spacing */
+  --space-s: 0.5rem;
+  --space-m: 1rem;
+  --space-l: 2rem;
+  --space-xl: 4rem;
+
+  /* Shape and width */
+  --radius: 0;
+  --page-width: 70rem;
+  --text-width: 40rem;
+}

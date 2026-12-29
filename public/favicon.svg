@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="5.500 12 46.500 46.500">
+  <style>
+    path { fill: #1f4a52 } /* light browser tabs */
+    @media (prefers-color-scheme: dark) { path { fill: #e79aae } } /* dark browser tabs */
+  </style>
+  <path transform="rotate(45 32 32)" d="M32 7c2.900 0 4.500 3.600 4.500 8v9.500L56 37v6.500L36.500 37.500V47l6.500 5v5l-11-3-11 3v-5l6.500-5v-9.500L8 43.500V37l19.500-12.500V15c0-4.400 1.600-8 4.500-8Z"/>
+</svg>

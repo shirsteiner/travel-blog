@@ -1,0 +1,34 @@
+---
+// The shell around every page.
+import '@fontsource-variable/familjen-grotesk';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { link } from '../utils';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Leaves out the header and footer, for the full-screen globe. */
+  bare?: boolean;
+}
+const { title, description, bare = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" sizes="32x32" href={link('favicon.ico')} />
+    <link rel="icon" type="image/svg+xml" href={link('favicon.svg')} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+  </head>
+  <body>
+    {!bare && <Header />}
+    <main><slot /></main>
+    {!bare && <Footer />}
+  </body>
+</html>

@@ -1,0 +1,78 @@
+---
+// Home: the globe. Every trip in src/content/blog/ becomes a balloon.
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import type { Trip } from '../globe/home';
+import { SITE } from '../site';
+import '../styles/home.css';
+import { getPosts, link } from '../utils';
+
+const posts = await getPosts();
+const trips: Trip[] = await Promise.all(
+  posts.map(async ({ id, body, data }) => ({
+    name: data.title,
+    lon: data.lon,
+    lat: data.lat,
+    details: `${data.location}, ${data.when ?? data.date.toLocaleDateString('en-CA', { month: 'long', year: 'numeric', timeZone: 'UTC' })}`,
+    summary: data.summary,
+    story: body?.trim() ? link(`blog/${id}/`) : '',
+    balloon: (await getImage({ src: data.cover, width: 640 })).src,
+    photos: await Promise.all(
+      [{ src: data.cover, alt: data.coverAlt }, ...data.gallery].map(async ({ src, alt }) => {
+        const image = await getImage({ src, widths: [480, 960, 1600] });
+        return { src: image.src, srcset: image.srcSet.attribute, alt, tall: src.height > src.width };
+      }),
+    ),
+  })),
+);
+---
+
+<Base title={SITE.name} description={SITE.description} bare>
+  <!-- Plays the opening, except when coming back from a story -->
+  <script is:inline>
+    {
+      const how = performance.getEntriesByType('navigation')[0]?.type;
+      const fromHere = how === 'navigate' && document.referrer.startsWith(location.origin + location.pathname);
+      if (how !== 'back_forward' && !fromHere) {
+        document.documentElement.classList.add('intro');
+        setTimeout(() => document.documentElement.classList.remove('intro'), 12000); // never get stuck
+      }
+    }
+  </script>
+  <canvas id="opening" aria-hidden="true"></canvas>
+  <h1 class="unseen">{SITE.name}</h1>
+
+  <div id="stage" tabindex="0" role="group" aria-label="Globe. Arrow keys turn it, plus and minus zoom.">
+    <canvas id="globe"></canvas>
+  </div>
+
+  <p id="hint"></p>
+
+  <nav id="places" aria-label="Trips">
+    {trips.map((trip) => <button>{trip.name}</button>)}
+  </nav>
+
+  <div id="zoom">
+    <button id="zoom-in" aria-label="Zoom in">+</button>
+    <button id="zoom-out" aria-label="Zoom out">−</button>
+  </div>
+
+  <dialog id="trip" aria-labelledby="trip-name">
+    <div class="sheet">
+      <button id="close" aria-label="Close">×</button>
+      <div class="about">
+        <h2 id="trip-name"></h2>
+        <p id="trip-details"></p>
+        <p id="trip-summary"></p>
+        <a id="trip-story">Read the story</a>
+      </div>
+      <div id="photos"></div>
+      <button id="next"></button>
+    </div>
+  </dialog>
+
+  <script type="application/json" id="trip-data" set:html={JSON.stringify(trips).replace(/</g, '\\u003c')} />
+  <script>
+    import '../globe/home';
+  </script>
+</Base>

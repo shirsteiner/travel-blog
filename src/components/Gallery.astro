@@ -1,0 +1,32 @@
+---
+// The photos listed under `gallery:` in a post.
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  photos: CollectionEntry<'blog'>['data']['gallery'];
+}
+const { photos } = Astro.props;
+---
+
+<div class="gallery">
+  {
+    photos.map(({ src, alt }) => (
+      <Image
+        class="gallery-photo"
+        src={src}
+        alt={alt}
+        widths={[400, 800, 1200]}
+        sizes="(min-width: 700px) 50vw, 100vw"
+      />
+    ))
+  }
+</div>
+
+<style>
+  /* DESIGN: columns, gaps, cropping */
+  .gallery {
+  }
+  .gallery-photo {
+  }
+</style>

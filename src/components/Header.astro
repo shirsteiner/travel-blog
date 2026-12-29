@@ -1,0 +1,15 @@
+---
+import { SITE } from '../site';
+import { link } from '../utils';
+---
+
+<header class="site-header">
+  <a class="site-name" href={link()}>{SITE.name}</a>
+</header>
+
+<style>
+  /* DESIGN: logo, nav position, background */
+  .site-header {
+    padding: var(--space-m);
+  }
+</style>

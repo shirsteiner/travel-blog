@@ -1,0 +1,55 @@
+---
+// Makes one page per post.
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Gallery from '../../components/Gallery.astro';
+import { formatDate, getPosts } from '../../utils';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { title, location, date, when, summary, cover, coverAlt, gallery } = post.data;
+const { Content } = await render(post);
+---
+
+<Base title={title} description={summary || `Photos from ${title}`}>
+  <article class="post">
+    <header class="post-header">
+      <h1>{title}</h1>
+      <p class="post-meta">{location} · {when ?? formatDate(date)}</p>
+      <Image
+        class="post-cover"
+        src={cover}
+        alt={coverAlt}
+        widths={[600, 1200, 2000]}
+        sizes="100vw"
+        loading="eager"
+      />
+    </header>
+
+    <div class="post-body">
+      <Content />
+    </div>
+
+    {gallery.length > 0 && <Gallery photos={gallery} />}
+  </article>
+</Base>
+
+<style>
+  /* DESIGN: the reading experience */
+  .post-header {
+  }
+  .post-meta {
+  }
+  .post-cover {
+  }
+  .post-body {
+  }
+  /* Markdown content needs :global(), because Astro scopes styles to this file:
+     .post-body :global(h2) { ... }
+     .post-body :global(blockquote) { ... } */
+</style>

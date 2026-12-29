@@ -1,0 +1,41 @@
+---
+// One trip on the home page.
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { formatDate, link } from '../utils';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+const { post } = Astro.props;
+const { title, location, date, summary, cover, coverAlt } = post.data;
+---
+
+<article class="card">
+  <a href={link(`blog/${post.id}/`)}>
+    <Image
+      class="card-image"
+      src={cover}
+      alt={coverAlt}
+      widths={[400, 800, 1200]}
+      sizes="(min-width: 700px) 50vw, 100vw"
+    />
+    <h2 class="card-title">{title}</h2>
+  </a>
+  <p class="card-meta">{location} · {formatDate(date)}</p>
+  <p class="card-summary">{summary}</p>
+</article>
+
+<style>
+  /* DESIGN: borders, image shape, text over or under the photo, hover effect */
+  .card {
+  }
+  .card-image {
+  }
+  .card-title {
+  }
+  .card-meta {
+  }
+  .card-summary {
+  }
+</style>

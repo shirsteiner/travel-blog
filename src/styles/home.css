@@ -1,0 +1,374 @@
+/* The home page. Colours, fonts and spacing come from tokens.css. */
+body {
+  height: 100dvh;
+  overflow: hidden;
+  position: relative;
+  --line: color-mix(in srgb, var(--color-text) 22%, transparent);
+}
+main {
+  max-width: none;
+  padding: 0;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 3px;
+}
+
+/* ---- Opening title (its timing is in src/globe/intro.ts) ---- */
+#opening {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+}
+.intro #opening {
+  display: block;
+  background: var(--color-bg);
+}
+.intro #opening.ready {
+  background: none;
+}
+#hint,
+#places,
+#zoom {
+  transition: opacity 0.7s;
+}
+.intro :is(#hint, #places, #zoom) {
+  opacity: 0;
+}
+/* For screen readers and search engines */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---- Globe ---- */
+#stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  outline-offset: -6px;
+}
+#stage.dragging,
+#stage.dragging .pin {
+  cursor: grabbing;
+}
+#globe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* Clickable area over each balloon, and its label */
+.pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+}
+.pin span {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  translate: -50% 6px;
+  padding: 0.2em 0.6em;
+  background: var(--color-card);
+  font-size: 1.05rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s, translate 0.15s;
+}
+.pin:hover span,
+.pin:focus-visible span {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+/* ---- Around the globe ---- */
+#hint {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.75rem;
+  max-width: 17rem;
+  text-wrap: balance;
+  margin: 0;
+  pointer-events: none;
+}
+#places {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.75rem;
+  max-height: calc(100dvh - 11rem);
+  overflow-y: auto;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+#places button {
+  padding: 0.3rem 0;
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+#places button:hover {
+  text-decoration: underline 1px;
+  text-underline-offset: 5px;
+}
+#zoom {
+  position: absolute;
+  right: 1.75rem;
+  bottom: 1.5rem;
+  display: grid;
+  gap: 0.5rem;
+}
+#zoom button,
+#close {
+  width: 44px;
+  height: 44px;
+  background: var(--color-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 1.3rem;
+  line-height: 1;
+  transition: background 0.2s, color 0.2s;
+}
+#zoom button:hover,
+#close:hover {
+  background: var(--color-text);
+  color: var(--color-card);
+}
+/* Keeps the words readable once the map runs underneath them */
+.zoomed :is(#hint, #places) {
+  background: var(--color-bg);
+  box-shadow: 0 0 0 0.75rem var(--color-bg);
+}
+
+/* ---- Photo window ---- */
+#trip {
+  /* Size of the photo area */
+  --photos-w: min(46rem, 100vw - 23rem);
+  --photos-h: min(40rem, 100dvh - 5.5rem, var(--photos-w) * 0.87);
+  width: fit-content;
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+  color: inherit;
+}
+#trip::backdrop {
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  animation: fade 0.5s;
+}
+#trip[open] {
+  animation: unfold 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+/* The window opens out of the balloon that was clicked */
+@keyframes unfold {
+  from {
+    transform: translate(var(--from-x), var(--from-y)) scale(0.12);
+    clip-path: circle(28%);
+  }
+  to {
+    clip-path: circle(100%);
+  }
+}
+.sheet {
+  position: relative;
+  display: grid;
+  grid-template: 'photos about' 1fr 'photos next' auto / auto 15rem;
+  gap: 1.5rem 1.75rem;
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: 1.5rem;
+  background: var(--color-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+#close {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+}
+.about {
+  grid-area: about;
+  padding-top: 5.25rem;
+}
+#trip-name {
+  margin: 0 0 0.75rem;
+  font-size: clamp(2.2rem, 4.4vw, 3.6rem);
+  font-weight: 450;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+#trip-details {
+  margin: 0;
+  color: var(--color-muted);
+}
+#trip-summary {
+  margin: 1.25rem 0;
+}
+#trip-summary:empty {
+  display: none;
+}
+#trip-story {
+  color: inherit;
+  text-underline-offset: 5px;
+}
+#next {
+  grid-area: next;
+  padding: 0.9rem 0 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+#next:hover {
+  border-top-color: var(--color-text);
+}
+#photos {
+  grid-area: photos;
+  display: grid;
+  gap: 0.5rem;
+  width: var(--photos-w);
+  height: var(--photos-h);
+  /* A wide photo on top, the others in a row underneath */
+  grid-template-columns: repeat(var(--row), 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-auto-rows: 8.5rem;
+}
+/* An upright photo on the left, the others beside it */
+#photos.tall {
+  grid-template-columns: calc(var(--photos-h) * 0.75) repeat(var(--beside), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+}
+#photos.tall.single {
+  width: calc(var(--photos-h) * 0.75);
+  grid-template-columns: 1fr;
+}
+.photo {
+  order: 1;
+  position: relative;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+.photo[aria-pressed='true'] {
+  order: 0;
+  grid-column: 1 / -1;
+}
+#photos.tall .photo[aria-pressed='true'] {
+  grid-column: 1;
+  grid-row: 1 / -1;
+}
+.photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo:not([aria-pressed='true']) img {
+  opacity: 0.82;
+  transition: opacity 0.2s;
+}
+.photo:hover img {
+  opacity: 1;
+}
+
+/* ---- Phones ---- */
+@media (max-width: 760px) {
+  #hint {
+    top: 1rem;
+    left: 1rem;
+    right: 1rem;
+    max-width: none;
+  }
+  #places {
+    top: 2.9rem;
+    left: 0;
+    right: 0;
+    flex-direction: row;
+    gap: 1.1rem;
+    padding: 0 1rem;
+    overflow-x: auto;
+  }
+  #places button {
+    padding: 0.6rem 0;
+    white-space: nowrap;
+  }
+  #zoom {
+    right: 1rem;
+    bottom: 1rem;
+  }
+  #trip {
+    width: calc(100vw - 1.5rem);
+  }
+  #photos,
+  #photos.tall,
+  #photos.tall.single {
+    width: auto;
+    height: auto;
+    grid-template-columns: repeat(var(--row), minmax(0, 1fr));
+    grid-template-rows: auto;
+    grid-auto-rows: 4.75rem;
+  }
+  #photos .photo {
+    grid-column: auto !important;
+  }
+  #photos .photo[aria-pressed='true'] {
+    grid-column: 1 / -1 !important;
+    grid-row: 1;
+    aspect-ratio: 3 / 2;
+  }
+  #photos.tall .photo[aria-pressed='true'] {
+    aspect-ratio: 4 / 5;
+  }
+  .sheet {
+    grid-template: 'about' auto 'photos' auto 'next' auto / minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1rem;
+  }
+  #close {
+    top: 1rem;
+    right: 1rem;
+  }
+  .about {
+    padding: 0.25rem 3.75rem 0 0;
+  }
+  #trip-summary {
+    margin: 0.75rem 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #trip[open],
+  #trip::backdrop {
+    animation: none;
+  }
+}
