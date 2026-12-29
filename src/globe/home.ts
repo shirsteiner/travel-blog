@@ -28,9 +28,11 @@ const nextEl = $('#next');
 const storyEl = $<HTMLAnchorElement>('#trip-story');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-// Start facing the middle of all the trips
-const sum = (f: (r: number) => number) => trips.reduce((n, t) => n + f((t.lon * Math.PI) / 180), 0);
-const startLon = (Math.atan2(sum(Math.sin), sum(Math.cos)) * 180) / Math.PI;
+// Start facing the part of the world with the most trips
+const gapTo = (from: Trip, t: Trip) => ((t.lon - from.lon + 540) % 360) - 180;
+const near = trips.map((from) => trips.map((t) => gapTo(from, t)).filter((gap) => Math.abs(gap) < 25));
+const busiest = near.reduce((best, gaps, i) => (gaps.length > near[best].length ? i : best), 0);
+const startLon = trips.length ? trips[busiest].lon + near[busiest].reduce((a, b) => a + b, 0) / near[busiest].length : 0;
 
 const view: View = {
   w: 1, h: 1, cx: 0, cy: 0, R: 1, baseR: 1,
@@ -81,6 +83,7 @@ const pinButtons = trips.map((trip, i) => {
   const b = document.createElement('button');
   b.className = 'pin';
   b.hidden = true;
+  b.style.zIndex = String(Math.round((90 - trip.lat) * 100)); // same order as they're drawn
   const label = document.createElement('span');
   label.textContent = trip.name;
   b.append(label);

@@ -15,4 +15,8 @@ gallery:
     alt: "Stone towers and steps, with a dark church spire between them"
   - src: ./img-9206.jpg
     alt: "A painted and gilded dome seen from below"
+  - src: ./img-6820.jpg
+    alt: "Colourful shopfronts on Victoria Street in the rain"
+  - src: ./img-9208.jpg
+    alt: "A painted dome and chandelier, looking straight up"
 ---

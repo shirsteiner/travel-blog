@@ -60,6 +60,7 @@ button {
 /* ---- Globe ---- */
 #stage {
   position: absolute;
+  isolation: isolate;
   inset: 0;
   overflow: hidden;
   touch-action: none;
@@ -115,6 +116,9 @@ button {
   margin: 0;
   pointer-events: none;
 }
+#hint:empty {
+  display: none;
+}
 #places {
   position: absolute;
   top: 1.25rem;
@@ -127,9 +131,10 @@ button {
   align-items: flex-end;
 }
 #places button {
-  padding: 0.3rem 0;
-  font-size: 1.1rem;
-  line-height: 1.4;
+  flex: none;
+  padding: 0.08rem 0;
+  font-size: 0.95rem;
+  line-height: 1.35;
 }
 #places button:hover {
   text-decoration: underline 1px;
@@ -224,7 +229,7 @@ button {
 }
 #trip-name {
   margin: 0 0 0.75rem;
-  font-size: clamp(2.2rem, 4.4vw, 3.6rem);
+  font-size: clamp(2.2rem, 4.4vw, 2.8rem);
   font-weight: 450;
   line-height: 0.98;
   letter-spacing: -0.035em;

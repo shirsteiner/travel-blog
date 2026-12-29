@@ -18,6 +18,9 @@ export interface Spot {
   balloon: string;
 }
 
+/** Balloon radius for a globe of radius R: small enough to share the globe, growing as you zoom in. */
+const balloonSize = (R: number) => clamp(R * 0.085, 18, 54);
+
 const surface = `
 uniform vec3 sea, shade, land[6];
 
@@ -122,6 +125,36 @@ export function makeGlobe(canvas: HTMLCanvasElement, trips: Spot[], theme: Colou
   covers.forEach((img, i) => (img.onload = () => (skins[i] = inflate(img))));
   const state = trips.map(() => ({ x: 0, y: 0, vx: 0, vy: 0, size: 1, placed: false, opened: -99 }));
 
+  // Spacing between balloons. Zoomed out they overlap freely; zooming in moves them apart.
+  // It depends only on the zoom, so turning the globe never shuffles them.
+  let offsets = trips.map(() => [0, 0]);
+  let spacedAt = -1;
+  function spread(R: number, baseR: number, base: number) {
+    if (Math.abs(R - spacedAt) < 0.5) return offsets;
+    spacedAt = R;
+    offsets = trips.map(() => [0, 0]);
+    const apart = base * 2.25 * clamp((R / baseR - 1.15) / 1.1, 0, 1);
+    if (apart === 0) return offsets;
+    const rad = Math.PI / 180;
+    for (let pass = 0; pass < 40; pass++)
+      for (let a = 0; a < trips.length; a++)
+        for (let b = a + 1; b < trips.length; b++) {
+          const east = ((trips[b].lon - trips[a].lon + 540) % 360) - 180;
+          const north = trips[b].lat - trips[a].lat;
+          if (Math.abs(east) > 40 || Math.abs(north) > 40) continue;
+          const across = east * rad * Math.cos(((trips[a].lat + trips[b].lat) / 2) * rad) * R;
+          const dx = across + offsets[b][0] - offsets[a][0] || 0.1;
+          const dy = (offsets[b][1] - offsets[a][1] - north * rad * R) * 0.8;
+          const gap = Math.hypot(dx, dy);
+          const push = (Math.max(0, apart - gap) / gap) * 0.5;
+          offsets[a][0] -= dx * push;
+          offsets[a][1] -= dy * push;
+          offsets[b][0] += dx * push;
+          offsets[b][1] += dy * push;
+        }
+    return offsets;
+  }
+
   let [w, h, ratio] = [1, 1, 1];
   let backdrop = layer(1, 1, 1);
   function paintBackdrop() {
@@ -169,28 +202,19 @@ export function makeGlobe(canvas: HTMLCanvasElement, trips: Spot[], theme: Colou
     draw(v: View, pins: Pin[]) {
       const { cx, cy, R, dt } = v;
       const turn = turner(v.lon, v.lat);
-      const base = clamp(R * 0.125, 23, 54);
+      const base = balloonSize(R);
 
-      // Where each balloon wants to be: above its city, and clear of its neighbours
+      const offsets = spread(R, v.baseR, base);
+
+      // Where each balloon wants to be: above its city, plus its share of the spacing
       const goals = spots.map((p, i) => {
         const [x, y, z] = turn(p);
-        const bob = v.calm ? 0 : Math.sin(v.time * 0.8 + i * 1.7) * 3;
+        const bob = v.calm ? 0 : Math.sin(v.time * 0.8 + i * 1.7) * base * 0.05;
         const [ax, ay] = [cx + x * R, cy - y * R];
-        return { i, z, ax, ay, x: ax + x * R * 0.12, y: ay - y * R * 0.08 - base * 2.35 + bob, there: clamp(z * 4 + 1, 0, 1) };
+        const there = clamp(z * 4 + 1, 0, 1);
+        const [ox, oy] = offsets[i];
+        return { i, z, ax, ay, x: ax + x * R * 0.12 + ox * there, y: ay - y * R * 0.08 - base * 2.35 + bob + oy * there };
       });
-      for (let pass = 0; pass < 3; pass++)
-        for (const a of goals)
-          for (const b of goals) {
-            if (a.i >= b.i) continue;
-            const [dx, dy] = [b.x - a.x || 0.1, (b.y - a.y) * 0.8];
-            const gap = Math.hypot(dx, dy);
-            const push = (Math.max(0, base * 2.25 - gap) / gap) * 0.5 * a.there * b.there;
-            a.x -= dx * push;
-            b.x += dx * push;
-            a.y -= dy * push;
-            b.y += dy * push;
-          }
-
       const balloons = goals.map((g) => {
         const s = state[g.i];
         if (!s.placed || v.calm) Object.assign(s, { x: g.x, y: g.y, vx: 0, vy: 0, placed: true });
@@ -234,7 +258,9 @@ export function makeGlobe(canvas: HTMLCanvasElement, trips: Spot[], theme: Colou
       balloons.filter((b) => b.z <= 0).forEach(float);
       sphere.draw(v);
       ctx.drawImage(sphere.canvas, 0, 0, w, h);
-      const near = balloons.filter((b) => b.z > 0).sort((a, b) => a.z - b.z);
+      // Southern balloons in front, so the order never flickers; the one pointed at goes on top
+      const depth = (i: number) => (i === v.hover ? -99 : trips[i].lat);
+      const near = balloons.filter((b) => b.z > 0).sort((a, b) => depth(b.i) - depth(a.i));
       ctx.fillStyle = theme.ink;
       for (const b of near) {
         ctx.beginPath();
